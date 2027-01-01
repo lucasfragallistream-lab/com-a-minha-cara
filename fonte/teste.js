@@ -1,0 +1,5 @@
+// Gera todas as folhas com a amostra, para conferência. node teste.js tema menina|menino
+const fs=require('fs'),{chromium}=require('playwright');const fonte=require('./construir.js').biblioteca;
+(async()=>{const [,,tema='dino',quem='menino']=process.argv,b=await chromium.launch(),pg=await b.newPage();pg.on('pageerror',e=>console.log('ERRO',e.message));await pg.setContent(`<style>${fonte.css}</style><script>${fonte.js}</script>`);
+const r=await pg.evaluate(async([tema,quem])=>{await MOTOR.fontes();const E={foto:await MOTOR.amostra(quem),z:1,dx:0,dy:0,nome:quem==='menina'?'Ana Clara':'Théo Martins',turma:'3º ano B',escola:'Escola Jardim do Sol',tel:'',ano:2027,tema,ela:quem==='menina'};const o=[];for(const f of MOTOR.FOLHAS){const c=document.createElement('canvas');await MOTOR.desenha(c,f.id,E,4);o.push(c.toDataURL('image/png').split(',')[1])}return o},[tema,quem]);
+fs.mkdirSync('../ver',{recursive:true});r.forEach((x,i)=>fs.writeFileSync(`../ver/${tema}-${String(i).padStart(2,'0')}.png`,Buffer.from(x,'base64')));await b.close()})()

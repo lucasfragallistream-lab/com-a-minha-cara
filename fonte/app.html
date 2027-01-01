@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Com a Minha Cara: monte o kit</title>
+<meta name="claude:search" content="Aplicativo que monta um kit escolar para imprimir com a foto e o nome da criança. O rosto entra em molduras de leão, dino, astronauta e outras, e sai em etiquetas, figurinhas, lembretes, agenda, planner e calendário em PDF. Visual colorido de livro infantil.">
+<style>/*CSS*/
+*{box-sizing:border-box;margin:0;min-width:0}body{color-scheme:light;background:#ffdf5e;color:#43264d;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.b{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;line-height:1.05}h1{font-size:34px}h2{font-size:25px;margin-bottom:12px}
+main{max-width:1060px;margin:auto;padding:20px 16px 90px;display:grid;gap:18px}section{background:#fff;border:4px solid #43264d;border-radius:30px;padding:20px 18px}
+button,.bt{font:800 17px/1.2 Nunito,sans-serif;color:#43264d;background:#fff;border:4px solid #43264d;border-radius:99px;padding:10px 20px;min-height:48px;cursor:pointer;display:inline-block;text-align:center}.pr{background:#ff6b57;box-shadow:0 5px 0 #43264d}.pr:active{transform:translateY(5px);box-shadow:none}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,label:focus-within{outline:4px solid #7b45c9;outline-offset:3px}
+.ft{display:grid;gap:14px;justify-items:center;text-align:center}#cara{width:min(78vw,330px);cursor:grab;border-radius:26px}.ft input[type=file]{position:absolute;opacity:0;width:1px;height:1px}input[type=range]{width:min(70vw,280px);accent-color:#ff6b57;height:34px}
+.cp{display:grid;gap:12px}.cp label{font-weight:800;display:grid;gap:4px}.cp input{font:inherit;font-weight:600;border:3px solid #43264d;border-radius:16px;padding:10px 14px;min-height:50px;width:100%}.sm{font-size:15px}
+.sg{display:flex;gap:8px;flex-wrap:wrap}.sg button[aria-pressed=true]{background:#c9b2ff}
+.tm{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}.tm button{border-radius:22px;padding:4px 2px 8px;font-size:14px;background:var(--c)}.tm button[aria-pressed=true]{outline:5px solid #ff6b57;outline-offset:1px}.tm canvas{width:100%;display:block}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px}.fl label{display:block;cursor:pointer;font-weight:800;font-size:15px}.fl canvas{width:100%;display:block;border:3px solid #43264d;border-radius:10px;margin-bottom:7px;background:#fff}.fl input{width:21px;height:21px;accent-color:#ff6b57;vertical-align:-4px;margin-right:6px}.fl label:has(input:not(:checked)) canvas{opacity:.35}
+.ba{position:sticky;bottom:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;background:#fff;border:4px solid #43264d;border-radius:40px;padding:9px;z-index:2}#av{flex-basis:100%;text-align:center}#av:empty{display:none}
+@media(min-width:860px){main{grid-template-columns:380px 1fr}.tp,.ab{grid-column:1/3}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<div class="tp"><h1>Com a Minha Cara</h1><p>Uma foto, um nome, o kit inteiro.</p></div>
+<section class="ft"><h2>1. A foto</h2><canvas id="cara" width="660" height="660" aria-label="Foto na moldura. Arraste para ajustar."></canvas><label class="bt pr">Escolher foto<input type="file" id="arq" accept="image/*"></label><label class="sm">Aproximar<br><input type="range" id="zoom" min="100" max="400" value="100"></label><p class="sm" id="dica">Foto de frente, com boa luz. Arraste para centralizar o rosto.</p><p class="sm"><strong>A foto não sai do seu aparelho.</strong> Ela não é enviada para nós nem para ninguém.</p></section>
+<section><h2>2. Os dados</h2><div class="cp"><label>Nome que vai aparecer<input id="nome" maxlength="26" autocomplete="off" placeholder="Ana Clara"></label><label>Turma<input id="turma" maxlength="24" autocomplete="off" placeholder="3º ano B"></label><label>Escola<input id="escola" maxlength="40" autocomplete="off"></label><label>Telefone da família, para a tag da mochila<input id="tel" type="tel" maxlength="20" autocomplete="off"></label><div class="sg" role="group" aria-label="Como escrever as frases"><button id="ele">Fiz sozinho</button><button id="ela">Fiz sozinha</button></div><p class="sm">Só o nome é obrigatório.</p></div></section>
+<section class="ab"><h2>3. O personagem</h2><div class="tm" id="temas"></div></section>
+<section class="ab"><h2>4. As folhas</h2><p class="sm" style="margin-bottom:12px">Desmarque as que não quiser.</p><div class="fl" id="folhas"></div></section>
+<div class="ba ab"><button class="pr" id="baixar">Baixar PDF</button><button id="outra">Outra criança</button><p class="sm" id="av" role="status"></p></div>
+<section class="ab"><h2>Na hora de imprimir</h2><ul style="padding-left:20px"><li>Use papel A4, na orientação retrato, em “tamanho real” (100%).</li><li>Papel adesivo é o mais prático. No papel comum, use cola e cubra com plástico adesivo transparente.</li><li>Em garrafinha e lancheira, proteja bem: impressão caseira não resiste à lavagem.</li><li>Por segurança, do lado de fora da mochila prefira só o primeiro nome.</li></ul></section>
+</main><script>/*JS*/</script><script>{
+const M=MOTOR,PL=/*PLANO*/2,$=i=>document.getElementById(i),CH='minha-cara-1',FO=M.FOLHAS.filter(f=>f.k<=PL),vazio={nome:'',turma:'',escola:'',tel:'',ela:false,tema:'leao'};
+let D={...vazio};try{D={...vazio,...JSON.parse(localStorage.getItem(CH)||'{}')}}catch(e){}if(!M.T[D.tema])D.tema='leao';
+let ft=null,am=null,z=1,dx=0,dy=0,vez=0,tmp=0;const ok=new Set(FO.map(f=>f.id));
+const E=(tema=D.tema)=>({foto:ft||am,z,dx,dy,nome:D.nome||'Ana Clara',turma:D.nome?D.turma:D.turma||'3º ano B',escola:D.escola,tel:D.tel,ano:2027,tema,ela:D.ela});
+const campos=['nome','turma','escola','tel'],salva=()=>{try{localStorage.setItem(CH,JSON.stringify(D))}catch(e){}},av=t=>$('av').textContent=t||'';
+$('temas').innerHTML=Object.entries(M.T).map(([k,t])=>`<button data-k="${k}" style="--c:${t.c};${t.claro?'color:#fff':''}"><canvas></canvas>${t.n}</button>`).join('');
+$('folhas').innerHTML=FO.map(f=>`<label><canvas id="f-${f.id}" width="420" height="594"></canvas><input type="checkbox" data-f="${f.id}" checked>${f.n}</label>`).join('');
+const marca=()=>{document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===D.tema));$('ele').setAttribute('aria-pressed',!D.ela);$('ela').setAttribute('aria-pressed',D.ela)};
+const cara=()=>{const c=$('cara');return M.rosto(c,E(),660)};
+async function tudo(){const v=++vez;marca();await cara();for(const b of document.querySelectorAll('[data-k]')){if(v!==vez)return;await M.rosto(b.firstChild,E(b.dataset.k),200)}for(const f of FO){if(v!==vez)return;await M.desenha($('f-'+f.id),f.id,E(),2);await new Promise(r=>setTimeout(r))}}
+const logo=()=>{clearTimeout(tmp);tmp=setTimeout(tudo,350)};
+let cam=null;const estado=()=>({_d:D,z,dx,dy});
+(async()=>{await M.fontes();am=await M.amostra('menina');campos.forEach(c=>{$(c).value=D[c];$(c).oninput=e=>{D[c]=e.target.value.trim();salva();logo()}});
+const X={get z(){return z},set z(v){z=v},get dx(){return dx},set dx(v){dx=v},get dy(){return dy},set dy(v){dy=v}};M.arrasta($('cara'),X,()=>{$('zoom').value=z*100;cancelAnimationFrame(cam);cam=requestAnimationFrame(cara);logo()});
+$('zoom').oninput=e=>{z=e.target.value/100;cara();logo()};
+$('arq').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;try{ft=await M.abreFoto(a);z=1;dx=dy=0;$('zoom').value=100;av('');tudo()}catch(x){av('Não consegui abrir essa foto. Tente uma em JPG ou PNG.')}};
+$('temas').onclick=e=>{const b=e.target.closest('[data-k]');if(b){D.tema=b.dataset.k;salva();tudo()}};$('ele').onclick=()=>{D.ela=false;salva();tudo()};$('ela').onclick=()=>{D.ela=true;salva();tudo()};
+$('folhas').onchange=e=>{e.target.checked?ok.add(e.target.dataset.f):ok.delete(e.target.dataset.f)};
+$('outra').onclick=()=>{D={...vazio,tema:D.tema,escola:D.escola,tel:D.tel};campos.forEach(c=>$(c).value=D[c]);ft=null;z=1;dx=dy=0;$('zoom').value=100;salva();tudo();scrollTo(0,0)};
+$('baixar').onclick=async e=>{const ids=FO.map(f=>f.id).filter(i=>ok.has(i));if(!D.nome){av('Escreva o nome primeiro.');$('nome').focus();return}if(!ft){av('Escolha a foto primeiro.');scrollTo({top:0});return}if(!ids.length){av('Marque pelo menos uma folha.');return}
+ const b=e.target;b.disabled=true;try{const pdf=await M.pdf(ids,E(),(i,n)=>av(`Montando folha ${i} de ${n}...`)),u=URL.createObjectURL(pdf),a=document.createElement('a');a.href=u;a.download='kit-'+(D.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').toLowerCase()||'escolar')+'.pdf';document.body.append(a);a.click();a.remove();$('av').innerHTML='Pronto! Se o arquivo não baixou, <a target="_blank" id="abre">toque aqui para abrir</a>.';$('abre').href=u;setTimeout(()=>URL.revokeObjectURL(u),6e5)}catch(x){av('Faltou memória para montar tudo. Desmarque algumas folhas e tente de novo.')}b.disabled=false};
+tudo()})();
+}</script></body></html>

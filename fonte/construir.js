@@ -1,0 +1,17 @@
+// node construir.js : refaz os dois aplicativos, a página e as imagens em ../pronto
+const fs=require('fs'),path=require('path'),d=__dirname,le=f=>fs.readFileSync(path.join(d,f),'utf8');
+const fo=(n,p,a)=>`@font-face{font-family:"${n}";font-weight:${p};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(d,'fontes',a)).toString('base64')}) format("woff2")}`;
+const css=fo('Baloo 2',800,'baloo800.woff2')+fo('Nunito',600,'nunito600.woff2')+fo('Nunito',800,'nunito800.woff2');
+const junta=motor=>`(function(){const module={exports:{}};${le('kit.js')}\nwindow.KIT=module.exports})();\n${le('temas.js')}\n${motor}`;
+const motor=le('motor.js'),biblioteca={css,js:junta(motor)};module.exports={biblioteca};
+// só deixa no arquivo as folhas do plano; a página leva apenas a etiqueta da prévia, sem gerar PDF
+const corta=ids=>{const a=motor.indexOf('const FOLHAS=['),b=motor.indexOf('async function desenha'),fs_=motor.slice(a+14,b).replace(/\];\s*$/,'').split(/\n(?=\{id:)/).filter(Boolean).filter(x=>ids.some(i=>x.includes(`{id:'${i}'`)));return motor.slice(0,a)+'const FOLHAS=[\n'+fs_.map(x=>x.replace(/,\s*$/,'')).join(',\n')+'];\n'+motor.slice(b)};
+if(require.main===module)(async()=>{const P=path.join(d,'../pronto'),et=['caderno','lapis','redondas','joinha'];const grava=(f,t)=>{fs.mkdirSync(path.dirname(path.join(P,f)),{recursive:true});fs.writeFileSync(path.join(P,f),t)};
+ const app=(pl,m)=>le('app.html').replace('/*CSS*/',()=>css).replace('/*JS*/',()=>junta(m)).replace('/*PLANO*/2',pl);
+ grava('app-etiquetas/index.html',app('1',corta(et)));grava('app-completo/index.html',app('2',motor));
+ let mp=corta(['caderno']);mp=mp.replace(/\/\/ PDF mínimo[\s\S]*?(?=async function abreFoto)/,'').replace('desenha,rosto,pdf,','desenha,rosto,');
+ const {chromium}=require('playwright'),b=await chromium.launch(),pg=await b.newPage();pg.on('pageerror',e=>console.log('ERRO',e.message));await pg.setContent(`<style>${css}</style><script>${biblioteca.js}</script>`);
+ const im=await pg.evaluate(async()=>{await MOTOR.fontes();const mo=await MOTOR.amostra('menino'),ma=await MOTOR.amostra('menina'),B={z:1,dx:0,dy:0,turma:'3º ano B',escola:'Escola Jardim do Sol',tel:'',ano:2027},o={},te=['leao','astronauta','tubarao','dino','flor','unicornio','craque','coroa','ovelha','heroi','astronauta','leao'];let i=0;for(const f of MOTOR.FOLHAS){const c=document.createElement('canvas'),m=i%2;await MOTOR.desenha(c,f.id,{...B,foto:m?ma:mo,nome:m?'Ana Clara':'Théo',ela:!!m,tema:te[i++]},2.6);o[f.id+'.jpg']=c.toDataURL('image/jpeg',.86).split(',')[1]}for(const k of ['leao','dino','flor']){const c=document.createElement('canvas');await MOTOR.rosto(c,{...B,foto:k==='flor'?ma:mo,nome:'',tema:k},420);o['r-'+k+'.png']=c.toDataURL().split(',')[1]}return [o,MOTOR.FOLHAS.map(f=>[f.id,f.n])]});
+ for(const k in im[0])grava('pagina/img/'+k,Buffer.from(im[0][k],'base64'));
+ grava('pagina/index.html',le('pagina.html').replace('/*CSS*/',()=>css).replace('/*JS*/',()=>junta(mp)).replace('<!--FOLHAS-->',im[1].map(([i,n])=>`<figure><img src="img/${i}.jpg" alt="Folha: ${n}" width="546" height="772" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('')));
+ grava('pagina/privacidade.html',le('privacidade.html'));await b.close();for(const f of ['app-etiquetas/index.html','app-completo/index.html','pagina/index.html'])console.log(f,Math.round(fs.statSync(path.join(P,f)).size/1024)+' KB')})();

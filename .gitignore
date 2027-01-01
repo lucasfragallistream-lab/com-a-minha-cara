@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+.env
+.env.*
+*.key
+fonte/pronto/
+fonte/telas/*.mp4
+fonte/telas/*.wav
